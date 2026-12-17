@@ -4,6 +4,7 @@
 
 ## User settings
 xcuserdata/
+Secret.plist
 
 ## Obj-C/Swift specific
 *.hmap
