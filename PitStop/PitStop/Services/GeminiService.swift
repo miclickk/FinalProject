@@ -5,11 +5,21 @@
 //  Created by Гостевой on 17.12.2026.
 //
 
+
 import Foundation
 
-// минимальные структуры под формат запроса и ответа gemini api
+// структуры под запрос и ответ
 private struct GeminiRequest: Encodable {
     let contents: [GeminiContent]
+    let generationConfig: GeminiGenerationConfig
+}
+
+private struct GeminiGenerationConfig: Encodable {
+    let thinkingConfig: GeminiThinkingConfig
+}
+
+private struct GeminiThinkingConfig: Encodable {
+    let thinkingBudget: Int
 }
 
 private struct GeminiContent: Codable {
@@ -33,8 +43,7 @@ final class GeminiService {
     static let shared = GeminiService()
     private init() {}
 
-    // если что модель можно поменять в одной строчке тут
-    private let model = "gemini-2.5-flash"
+    private let model = "gemini-flash-latest"
 
     func askMechanic(
         question: String,
@@ -53,17 +62,20 @@ final class GeminiService {
             return
         }
 
-        // сразу подкидываю активную машину и пробег в промпт чтобы ответы были конкретными
         let prompt = """
-        Ты автомеханик в приложении PitStop (Алматы).
+        Ты автомеханик в приложении PitStop(Приложение для удобного поиска товаров для авто, не СТО) (Алматы).
         Машина клиента: \(vehicle.fullTitle), пробег \(vehicle.mileageKm) км.
-        Отвечай кратко, без markdown-звёздочек, на том же языке, что и вопрос.
+        Отвечай кратко (2-4 предложения), без markdown-звёздочек, на том же языке, что и вопрос.
         Вопрос: \(question)
         """
 
-        let body = GeminiRequest(contents: [
-            GeminiContent(parts: [GeminiPart(text: prompt)])
-        ])
+
+        let body = GeminiRequest(
+            contents: [GeminiContent(parts: [GeminiPart(text: prompt)])],
+            generationConfig: GeminiGenerationConfig(
+                thinkingConfig: GeminiThinkingConfig(thinkingBudget: 128)
+            )
+        )
 
         guard let httpBody = try? JSONEncoder().encode(body) else {
             DispatchQueue.main.async { completion(.failure(NetworkError.emptyData)) }
@@ -72,17 +84,21 @@ final class GeminiService {
 
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
+        request.timeoutInterval = 20
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = httpBody
 
         URLSession.shared.dataTask(with: request) { data, response, error in
             if let error = error {
+                print("Gemini network error:", error.localizedDescription)
                 DispatchQueue.main.async { completion(.failure(error)) }
                 return
             }
 
             guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
-                print("Gemini HTTP status:", (response as? HTTPURLResponse)?.statusCode ?? -1)
+                let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+                let bodyText = data.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+                print("Gemini HTTP status:", status, bodyText)
                 DispatchQueue.main.async { completion(.failure(NetworkError.badResponse)) }
                 return
             }
@@ -94,7 +110,6 @@ final class GeminiService {
 
             do {
                 let decoded = try JSONDecoder().decode(GeminiResponse.self, from: data)
-                // вытаскиваю текст ответа и чищу лишние пробелы и переносы по краям
                 let text = decoded.candidates?.first?.content?.parts.first?.text ?? ""
                 let cleanText = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
