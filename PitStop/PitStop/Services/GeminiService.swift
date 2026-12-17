@@ -43,7 +43,7 @@ final class GeminiService {
     static let shared = GeminiService()
     private init() {}
 
-    private let model = "gemini-flash-latest"
+    private let model = "gemini-flash-lite-latest"
 
     func askMechanic(
         question: String,

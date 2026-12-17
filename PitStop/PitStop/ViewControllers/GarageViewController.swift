@@ -127,11 +127,11 @@ final class GarageViewController: UIViewController {
         errorView.isHidden = false
     }
 
-    private func loadCurrentModeData() {
+    private func loadCurrentModeData(forceRefresh: Bool = false) {
         if modeSegmentedControl.selectedSegmentIndex == 0 {
             loadParts()
         } else {
-            loadPlaces()
+            loadPlaces(forceRefresh: forceRefresh)
         }
     }
 
@@ -156,11 +156,11 @@ final class GarageViewController: UIViewController {
         }
     }
 
-    private func loadPlaces() {
+    private func loadPlaces(forceRefresh: Bool = false) {
         sectionTitleLabel.text = "Service & Car Wash"
         showLoading()
 
-        TwoGISService.shared.searchPlaces(query: "автомойка СТО") { [weak self] result in
+        TwoGISService.shared.searchPlaces(query: "автомойка СТО", forceRefresh: forceRefresh) { [weak self] result in
             guard let self = self else { return }
 
             switch result {
@@ -238,7 +238,7 @@ final class GarageViewController: UIViewController {
     }
 
     @objc private func pullToRefresh() {
-        loadCurrentModeData()
+        loadCurrentModeData(forceRefresh: true)
     }
 }
 
@@ -267,11 +267,43 @@ extension GarageViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        // переход на экран деталей подключу на следующем шаге
+        tableView.deselectRow(at: indexPath, animated: true)
+
         if modeSegmentedControl.selectedSegmentIndex == 0 {
             print("Selected part:", compatibleParts[indexPath.row].name)
         } else {
-            print("Selected place:", nearbyPlaces[indexPath.row].name)
+            let place = nearbyPlaces[indexPath.row]
+            let sheet = UIAlertController(
+                title: place.name,
+                message: "\(place.displayAddress) • \(place.ratingText)",
+                preferredStyle: .actionSheet
+            )
+            sheet.addAction(UIAlertAction(title: "Open in 2GIS", style: .default) { _ in
+                if let url = place.twoGISURL {
+                    UIApplication.shared.open(url)
+                }
+            })
+            sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+            present(sheet, animated: true)
         }
+    }
+
+    func tableView(
+        _ tableView: UITableView,
+        trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard modeSegmentedControl.selectedSegmentIndex == 1 else { return nil }
+        let place = nearbyPlaces[indexPath.row]
+
+        let openAction = UIContextualAction(style: .normal, title: "2GIS") { _, _, done in
+            if let url = place.twoGISURL {
+                UIApplication.shared.open(url)
+            }
+            done(true)
+        }
+        openAction.backgroundColor = .systemGreen
+        openAction.image = UIImage(systemName: "map.fill")
+
+        return UISwipeActionsConfiguration(actions: [openAction])
     }
 }

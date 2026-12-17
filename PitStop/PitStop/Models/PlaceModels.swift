@@ -16,7 +16,7 @@ struct TwoGISResult: Decodable {
     let items: [Place]?
 }
 
-struct Place: Decodable {
+struct Place: Codable {
     let id: String
     let name: String
     let addressName: String?
@@ -47,7 +47,7 @@ struct Place: Decodable {
     }
 }
 
-struct PlaceReviews: Decodable {
+struct PlaceReviews: Codable {
     let generalRating: Double?
 
     enum CodingKeys: String, CodingKey {
@@ -55,7 +55,7 @@ struct PlaceReviews: Decodable {
     }
 }
 
-struct PlacePoint: Decodable {
+struct PlacePoint: Codable {
     let lat: Double
     let lon: Double
 }
