@@ -28,8 +28,13 @@ final class TwoGISService {
     static let shared = TwoGISService()
     private init() {}
 
-    private let cacheKey = "pitstop_2gis_places_cache_v1"
+    // v2 чтобы старый кэш без расписания и рубрик обновился один раз
+    private let cacheKey = "pitstop_2gis_places_cache_v2"
     private(set) var cachedPlaces: [Place] = []
+    private(set) var lastUserLocation: CLLocation = CLLocation(
+        latitude: LocationService.fallbackCoordinate.latitude,
+        longitude: LocationService.fallbackCoordinate.longitude
+    )
 
     private let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -66,7 +71,8 @@ final class TwoGISService {
         LocationService.shared.getCurrentCoordinate { [weak self] coordinate in
             guard let self = self else { return }
 
-            // 2ГИС принимает точку строго в порядке "долгота,широта"
+            self.lastUserLocation = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
+            // 2ГИС принимает точку строго в порядке долгота,широта
             let pointString = "\(coordinate.longitude),\(coordinate.latitude)"
             print("2GIS: searching near \(coordinate.latitude), \(coordinate.longitude)")
 
@@ -148,19 +154,30 @@ final class TwoGISService {
         point: String,
         pageSize: Int,
         apiKey: String,
+        useMinimalParams: Bool = false,
         completion: @escaping (Result<[Place], Error>) -> Void
     ) {
         var components = URLComponents(string: "https://catalog.api.2gis.com/3.0/items")
-        components?.queryItems = [
-            URLQueryItem(name: "q", value: query),
-            URLQueryItem(name: "type", value: "branch"),
-            URLQueryItem(name: "point", value: point),
-            URLQueryItem(name: "radius", value: "15000"),
-            URLQueryItem(name: "sort", value: "distance"),
-            URLQueryItem(name: "page_size", value: "\(pageSize)"),
-            URLQueryItem(name: "fields", value: "items.reviews,items.point"),
-            URLQueryItem(name: "key", value: apiKey)
-        ]
+        if useMinimalParams {
+            components?.queryItems = [
+                URLQueryItem(name: "q", value: query),
+                URLQueryItem(name: "point", value: point),
+                URLQueryItem(name: "radius", value: "15000"),
+                URLQueryItem(name: "page_size", value: "\(pageSize)"),
+                URLQueryItem(name: "key", value: apiKey)
+            ]
+        } else {
+            components?.queryItems = [
+                URLQueryItem(name: "q", value: query),
+                URLQueryItem(name: "type", value: "branch"),
+                URLQueryItem(name: "point", value: point),
+                URLQueryItem(name: "radius", value: "15000"),
+                URLQueryItem(name: "sort", value: "distance"),
+                URLQueryItem(name: "page_size", value: "\(pageSize)"),
+                URLQueryItem(name: "fields", value: "items.reviews,items.point,items.schedule,items.rubrics"),
+                URLQueryItem(name: "key", value: apiKey)
+            ]
+        }
 
         guard let url = components?.url else {
             completion(.failure(NetworkError.invalidURL))
@@ -171,7 +188,9 @@ final class TwoGISService {
         request.timeoutInterval = 15
         request.assumesHTTP3Capable = false
 
-        session.dataTask(with: request) { data, response, error in
+        session.dataTask(with: request) { [weak self] data, response, error in
+            guard let self = self else { return }
+
             if let error = error {
                 print("2GIS network error:", error.localizedDescription)
                 completion(.failure(error))
@@ -185,6 +204,18 @@ final class TwoGISService {
             }
 
             let bodyText = String(data: data, encoding: .utf8) ?? ""
+            if status == 403, !useMinimalParams {
+                self.requestItems(
+                    query: query,
+                    point: point,
+                    pageSize: pageSize,
+                    apiKey: apiKey,
+                    useMinimalParams: true,
+                    completion: completion
+                )
+                return
+            }
+
             guard (200...299).contains(status) else {
                 print("2GIS HTTP \(status):", bodyText)
                 completion(.failure(NetworkError.badResponse))
@@ -195,6 +226,18 @@ final class TwoGISService {
                 let decoded = try JSONDecoder().decode(TwoGISMetaResponse.self, from: data)
 
                 if let metaError = decoded.meta?.error {
+                    if decoded.meta?.code == 403, !useMinimalParams {
+                        self.requestItems(
+                            query: query,
+                            point: point,
+                            pageSize: pageSize,
+                            apiKey: apiKey,
+                            useMinimalParams: true,
+                            completion: completion
+                        )
+                        return
+                    }
+
                     let msg = metaError.message ?? metaError.type ?? "2GIS error"
                     print("2GIS meta error [\(query)]:", bodyText)
                     let err = NSError(
@@ -207,9 +250,6 @@ final class TwoGISService {
                 }
 
                 let items = decoded.result?.items ?? []
-                if items.isEmpty {
-                    print("2GIS empty items [\(query)]:", bodyText)
-                }
                 completion(.success(items))
             } catch {
                 print("2GIS decode error:", error, bodyText)

@@ -7,6 +7,7 @@
 
 import Foundation
 import UIKit
+import CoreLocation
 
 final class GarageViewController: UIViewController {
 
@@ -76,6 +77,7 @@ final class GarageViewController: UIViewController {
         errorView.isHidden = true
         errorMessageLabel.textColor = Theme.textSecondary
         retryButton.backgroundColor = Theme.accent
+        retryButton.tintColor = .white
         retryButton.setTitleColor(.white, for: .normal)
         retryButton.layer.cornerRadius = 10
 
@@ -137,6 +139,7 @@ final class GarageViewController: UIViewController {
 
     private func loadParts() {
         sectionTitleLabel.text = "Compatible Parts"
+        countLabel.text = ""
         showLoading()
 
         ConsumableService.shared.fetchConsumables { [weak self] result in
@@ -158,6 +161,7 @@ final class GarageViewController: UIViewController {
 
     private func loadPlaces(forceRefresh: Bool = false) {
         sectionTitleLabel.text = "Service & Car Wash"
+        countLabel.text = ""
         showLoading()
 
         TwoGISService.shared.searchPlaces(query: "автомойка СТО", forceRefresh: forceRefresh) { [weak self] result in
@@ -175,6 +179,16 @@ final class GarageViewController: UIViewController {
         }
     }
 
+    // открываю общий экран деталей
+    private func openDetail(with item: DetailItem) {
+        guard let detailVC = storyboard?.instantiateViewController(
+            withIdentifier: "DetailViewController"
+        ) as? DetailViewController else { return }
+
+        detailVC.item = item
+        navigationController?.pushViewController(detailVC, animated: true)
+    }
+
     // MARK: - Actions
 
     @IBAction func modeChanged(_ sender: UISegmentedControl) {
@@ -182,7 +196,7 @@ final class GarageViewController: UIViewController {
     }
 
     @IBAction func retryTapped(_ sender: UIButton) {
-        loadCurrentModeData()
+        loadCurrentModeData(forceRefresh: true)
     }
 
     @IBAction func changeVehicleTapped(_ sender: UIButton) {
@@ -261,7 +275,7 @@ extension GarageViewController: UITableViewDataSource, UITableViewDelegate {
             cell.configure(with: item, activeVehicleShortName: GarageStorage.shared.activeVehicle.shortName)
         } else {
             let place = nearbyPlaces[indexPath.row]
-            cell.configure(with: place)
+            cell.configure(with: place, userLocation: TwoGISService.shared.lastUserLocation)
         }
         return cell
     }
@@ -270,21 +284,11 @@ extension GarageViewController: UITableViewDataSource, UITableViewDelegate {
         tableView.deselectRow(at: indexPath, animated: true)
 
         if modeSegmentedControl.selectedSegmentIndex == 0 {
-            print("Selected part:", compatibleParts[indexPath.row].name)
+            let item = compatibleParts[indexPath.row]
+            openDetail(with: .part(item))
         } else {
             let place = nearbyPlaces[indexPath.row]
-            let sheet = UIAlertController(
-                title: place.name,
-                message: "\(place.displayAddress) • \(place.ratingText)",
-                preferredStyle: .actionSheet
-            )
-            sheet.addAction(UIAlertAction(title: "Open in 2GIS", style: .default) { _ in
-                if let url = place.twoGISURL {
-                    UIApplication.shared.open(url)
-                }
-            })
-            sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-            present(sheet, animated: true)
+            openDetail(with: .place(place, userLocation: TwoGISService.shared.lastUserLocation))
         }
     }
 
