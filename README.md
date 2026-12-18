@@ -41,15 +41,15 @@
 
 | Garage (Parts) | Garage (2GIS Places) | Catalog & Filters |
 | :---: | :---: | :---: |
-| ![Garage Parts](api/images/garage_parts.png) | ![Garage Places](api/images/garage_places.png) | ![Catalog](api/images/catalog.png) |
+| ![Garage Parts](api/images/garage_parts.PNG) | ![Garage Places](api/images/garage_places.PNG) | ![Catalog](api/images/catalog.PNG) |
 
 | Part Detail | Place Detail | Add Vehicle Modal |
 | :---: | :---: | :---: |
-| ![Part Detail](api/images/detail_part.png) | ![Place Detail](api/images/detail_place.png) | ![Add Vehicle](api/images/add_vehicle.png) |
+| ![Part Detail](api/images/detail_part.PNG) | ![Place Detail](api/images/detail_place.PNG) | ![Add Vehicle](api/images/add_vehicle.PNG) |
 
 | AI Mechanic | Loading State | Error State |
 | :---: | :---: | :---: |
-| ![AI Mechanic](api/images/ai_mechanic.png) | ![Loading State](api/images/loading_state.png) | ![Error State](api/images/error_state.png) |
+| ![AI Mechanic](api/images/ai_mechanic.PNG) | ![Loading State](api/images/loading_state.PNG) | ![Error State](api/images/error_state.PNG) |
 
 ---
 
