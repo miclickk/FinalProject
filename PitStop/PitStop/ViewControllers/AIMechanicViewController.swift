@@ -30,7 +30,7 @@ final class AIMechanicViewController: UIViewController {
         super.viewDidLoad()
         setupUI()
         setupTableView()
-        setupKeyboardObservers()
+        setupKeyboardLayout()
         addWelcomeMessage()
     }
 
@@ -90,11 +90,42 @@ final class AIMechanicViewController: UIViewController {
         tableView.backgroundColor = Theme.background
         tableView.separatorStyle = .none
         tableView.clipsToBounds = true
-        tableView.keyboardDismissMode = .onDrag
+        tableView.keyboardDismissMode = .interactive
         tableView.rowHeight = UITableView.automaticDimension
         tableView.estimatedRowHeight = 80
         tableView.dataSource = self
         tableView.delegate = self
+    }
+
+    // переключаю нижний констрейнт панели ввода со Storyboard на keyboardLayoutGuide
+    private func setupKeyboardLayout() {
+        for constraint in view.constraints {
+            let isInputBottom =
+                (constraint.firstItem as? UIView == inputStackView && constraint.firstAttribute == .bottom) ||
+                (constraint.secondItem as? UIView == inputStackView && constraint.secondAttribute == .bottom)
+            if isInputBottom {
+                constraint.isActive = false
+            }
+        }
+
+        inputStackView.bottomAnchor.constraint(
+            equalTo: view.keyboardLayoutGuide.topAnchor,
+            constant: -12
+        ).isActive = true
+
+        // поднимаю панель ввода поверх таблицы на случай наложений
+        view.bringSubviewToFront(inputStackView)
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardDidShow),
+            name: UIResponder.keyboardDidShowNotification,
+            object: nil
+        )
+    }
+
+    @objc private func keyboardDidShow() {
+        scrollToBottom()
     }
 
     private func addWelcomeMessage() {
@@ -174,43 +205,6 @@ final class AIMechanicViewController: UIViewController {
         })
         sheet.addAction(UIAlertAction(title: "Cancel", style: .cancel))
         present(sheet, animated: true)
-    }
-
-    // MARK: - Keyboard (двигаю стек через transform, без констрейнтов)
-
-    private func setupKeyboardObservers() {
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(keyboardWillShow(_:)),
-            name: UIResponder.keyboardWillShowNotification,
-            object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(keyboardWillHide(_:)),
-            name: UIResponder.keyboardWillHideNotification,
-            object: nil
-        )
-    }
-
-    @objc private func keyboardWillShow(_ notification: Notification) {
-        guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
-        let offset = max(0, frame.height - view.safeAreaInsets.bottom)
-
-        UIView.animate(withDuration: 0.25) {
-            self.inputStackView.transform = CGAffineTransform(translationX: 0, y: -offset)
-            self.tableView.contentInset.bottom = offset
-            self.tableView.verticalScrollIndicatorInsets.bottom = offset
-        }
-        scrollToBottom()
-    }
-
-    @objc private func keyboardWillHide(_ notification: Notification) {
-        UIView.animate(withDuration: 0.25) {
-            self.inputStackView.transform = .identity
-            self.tableView.contentInset.bottom = 0
-            self.tableView.verticalScrollIndicatorInsets.bottom = 0
-        }
     }
 }
 

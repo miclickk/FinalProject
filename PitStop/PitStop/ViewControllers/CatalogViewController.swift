@@ -9,7 +9,7 @@ import UIKit
 
 final class CatalogViewController: UIViewController {
 
-    // аутлеты 
+    // аутлеты
     @IBOutlet weak var searchBar: UISearchBar!
     @IBOutlet weak var allButton: UIButton!
     @IBOutlet weak var oilButton: UIButton!
@@ -266,6 +266,15 @@ extension CatalogViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
-        print("Selected from catalog:", filteredItems[indexPath.row].name)
+        tableView.deselectRow(at: indexPath, animated: true)
+        searchBar.resignFirstResponder()
+
+        let item = filteredItems[indexPath.row]
+        guard let detailVC = storyboard?.instantiateViewController(
+            withIdentifier: "DetailViewController"
+        ) as? DetailViewController else { return }
+
+        detailVC.item = .part(item)
+        navigationController?.pushViewController(detailVC, animated: true)
     }
 }
