@@ -9,21 +9,22 @@ import UIKit
 
 final class CatalogViewController: UIViewController {
 
-    // аутлеты
-    @IBOutlet weak var searchBar: UISearchBar!
-    @IBOutlet weak var allButton: UIButton!
-    @IBOutlet weak var oilButton: UIButton!
-    @IBOutlet weak var filtersButton: UIButton!
-    @IBOutlet weak var batteriesButton: UIButton!
-    @IBOutlet weak var brakesButton: UIButton!
-    @IBOutlet weak var countLabel: UILabel!
-    @IBOutlet weak var tableView: UITableView!
+    // MARK: - IBOutlets
+
+    @IBOutlet private weak var searchBar: UISearchBar!
+    @IBOutlet private weak var allButton: UIButton!
+    @IBOutlet private weak var oilButton: UIButton!
+    @IBOutlet private weak var filtersButton: UIButton!
+    @IBOutlet private weak var batteriesButton: UIButton!
+    @IBOutlet private weak var brakesButton: UIButton!
+    @IBOutlet private weak var countLabel: UILabel!
+    @IBOutlet private weak var tableView: UITableView!
 
     // спиннер и плашка ошибки как в гараже
-    @IBOutlet weak var activityIndicator: UIActivityIndicatorView!
-    @IBOutlet weak var errorView: UIView!
-    @IBOutlet weak var errorMessageLabel: UILabel!
-    @IBOutlet weak var retryButton: UIButton!
+    @IBOutlet private weak var activityIndicator: UIActivityIndicatorView!
+    @IBOutlet private weak var errorView: UIView!
+    @IBOutlet private weak var errorMessageLabel: UILabel!
+    @IBOutlet private weak var retryButton: UIButton!
 
     private var allItems: [Consumable] = []
     private var filteredItems: [Consumable] = []
@@ -42,6 +43,8 @@ final class CatalogViewController: UIViewController {
         ]
     }
 
+    // MARK: - Lifecycle
+
     override func viewDidLoad() {
         super.viewDidLoad()
         setupUI()
@@ -53,8 +56,11 @@ final class CatalogViewController: UIViewController {
     // при возврате из гаража пересчитываю бейджи совместимости под выбранную машину
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        guard !allItems.isEmpty else { return }
         applyFilters()
     }
+
+    // MARK: - Setup
 
     private func setupUI() {
         navigationItem.title = "Catalog"
@@ -113,6 +119,8 @@ final class CatalogViewController: UIViewController {
         refreshControl.addTarget(self, action: #selector(pullToRefresh), for: .valueChanged)
         tableView.refreshControl = refreshControl
     }
+
+    // MARK: - Data Loading & Filtering
 
     // подсвечиваю выбранный чипс синим, остальные оставляю темными
     private func updateCategoryPills() {
@@ -194,7 +202,7 @@ final class CatalogViewController: UIViewController {
     // MARK: - Actions
 
     // один общий экшен для всех 5 чипсов категорий
-    @IBAction func categoryPillTapped(_ sender: UIButton) {
+    @IBAction private func categoryPillTapped(_ sender: UIButton) {
         guard let matched = pillItems.first(where: { $0.button === sender }) else { return }
         selectedCategory = matched.category
         updateCategoryPills()
@@ -222,7 +230,7 @@ final class CatalogViewController: UIViewController {
         present(sheet, animated: true)
     }
 
-    @IBAction func retryTapped(_ sender: UIButton) {
+    @IBAction private func retryTapped(_ sender: UIButton) {
         loadCatalog()
     }
 
@@ -231,7 +239,7 @@ final class CatalogViewController: UIViewController {
     }
 }
 
-// MARK: - Search
+// MARK: - UISearchBarDelegate
 
 extension CatalogViewController: UISearchBarDelegate {
 
@@ -244,7 +252,7 @@ extension CatalogViewController: UISearchBarDelegate {
     }
 }
 
-// MARK: - TableView
+// MARK: - UITableViewDataSource & UITableViewDelegate
 
 extension CatalogViewController: UITableViewDataSource, UITableViewDelegate {
 

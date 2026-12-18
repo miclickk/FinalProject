@@ -14,23 +14,29 @@ private struct ChatMessage {
 
 final class AIMechanicViewController: UIViewController {
 
-    // аутлеты
-    @IBOutlet weak var vehicleCardView: UIView!
-    @IBOutlet weak var vehicleLabel: UILabel!
-    @IBOutlet weak var statusDotView: UIView!
-    @IBOutlet weak var tableView: UITableView!
-    @IBOutlet weak var inputStackView: UIStackView!
-    @IBOutlet weak var inputTextField: UITextField!
-    @IBOutlet weak var sendButton: UIButton!
+    // MARK: - IBOutlets
+
+    @IBOutlet private weak var vehicleCardView: UIView!
+    @IBOutlet private weak var vehicleLabel: UILabel!
+    @IBOutlet private weak var statusDotView: UIView!
+    @IBOutlet private weak var tableView: UITableView!
+    @IBOutlet private weak var inputStackView: UIStackView!
+    @IBOutlet private weak var inputTextField: UITextField!
+    @IBOutlet private weak var sendButton: UIButton!
+    @IBOutlet private weak var inputBottomConstraint: NSLayoutConstraint!
 
     private var messages: [ChatMessage] = []
     private var isSending = false
+    private var defaultBottomOffset: CGFloat = 12
+
+    // MARK: - Lifecycle
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        defaultBottomOffset = inputBottomConstraint.constant
         setupUI()
         setupTableView()
-        setupKeyboardLayout()
+        setupKeyboardObservers()
         addWelcomeMessage()
     }
 
@@ -44,12 +50,14 @@ final class AIMechanicViewController: UIViewController {
         vehicleLabel.text = GarageStorage.shared.activeVehicle.fullTitle
     }
 
+    // MARK: - Setup
+
     private func setupUI() {
         navigationItem.title = "AI Mechanic"
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = Theme.background
 
-        // фиолетовые искры справа сверху — быстрые вопросы и очистка чата
+        // фиолетовые искры справа сверху для быстрых вопросов и очистки чата
         let quickMenu = UIBarButtonItem(
             image: UIImage(systemName: "sparkles"),
             style: .plain,
@@ -84,6 +92,9 @@ final class AIMechanicViewController: UIViewController {
         sendButton.backgroundColor = Theme.accent
         sendButton.tintColor = .white
         sendButton.layer.cornerRadius = 14
+
+        // поднимаю панель ввода поверх таблицы на случай наложений
+        view.bringSubviewToFront(inputStackView)
     }
 
     private func setupTableView() {
@@ -97,36 +108,48 @@ final class AIMechanicViewController: UIViewController {
         tableView.delegate = self
     }
 
-    // переключаю нижний констрейнт панели ввода со Storyboard на keyboardLayoutGuide
-    private func setupKeyboardLayout() {
-        for constraint in view.constraints {
-            let isInputBottom =
-                (constraint.firstItem as? UIView == inputStackView && constraint.firstAttribute == .bottom) ||
-                (constraint.secondItem as? UIView == inputStackView && constraint.secondAttribute == .bottom)
-            if isInputBottom {
-                constraint.isActive = false
-            }
-        }
+    // MARK: - Keyboard
 
-        inputStackView.bottomAnchor.constraint(
-            equalTo: view.keyboardLayoutGuide.topAnchor,
-            constant: -12
-        ).isActive = true
-
-        // поднимаю панель ввода поверх таблицы на случай наложений
-        view.bringSubviewToFront(inputStackView)
-
+    // двигаю нижний констрейнт из сториборда когда открывается клавиатура
+    private func setupKeyboardObservers() {
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(keyboardDidShow),
-            name: UIResponder.keyboardDidShowNotification,
+            selector: #selector(keyboardWillShow(_:)),
+            name: UIResponder.keyboardWillShowNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(keyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification,
             object: nil
         )
     }
 
-    @objc private func keyboardDidShow() {
+    @objc private func keyboardWillShow(_ notification: Notification) {
+        guard let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
+        let duration = (notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
+
+        let keyboardRect = view.convert(frame, from: nil)
+        let overlap = max(0, view.safeAreaLayoutGuide.layoutFrame.maxY - keyboardRect.minY)
+        inputBottomConstraint.constant = overlap + defaultBottomOffset
+
+        UIView.animate(withDuration: duration) {
+            self.view.layoutIfNeeded()
+        }
         scrollToBottom()
     }
+
+    @objc private func keyboardWillHide(_ notification: Notification) {
+        let duration = (notification.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? Double) ?? 0.25
+        inputBottomConstraint.constant = defaultBottomOffset
+
+        UIView.animate(withDuration: duration) {
+            self.view.layoutIfNeeded()
+        }
+    }
+
+    // MARK: - Chat
 
     private func addWelcomeMessage() {
         let car = GarageStorage.shared.activeVehicle.fullTitle
@@ -180,7 +203,7 @@ final class AIMechanicViewController: UIViewController {
 
     // MARK: - Actions
 
-    @IBAction func sendTapped(_ sender: UIButton) {
+    @IBAction private func sendTapped(_ sender: UIButton) {
         sendQuestion(inputTextField.text ?? "")
     }
 
@@ -208,7 +231,7 @@ final class AIMechanicViewController: UIViewController {
     }
 }
 
-// MARK: - TextField
+// MARK: - UITextFieldDelegate
 
 extension AIMechanicViewController: UITextFieldDelegate {
 
@@ -218,7 +241,7 @@ extension AIMechanicViewController: UITextFieldDelegate {
     }
 }
 
-// MARK: - TableView
+// MARK: - UITableViewDataSource & UITableViewDelegate
 
 extension AIMechanicViewController: UITableViewDataSource, UITableViewDelegate {
 

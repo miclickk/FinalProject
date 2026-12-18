@@ -16,10 +16,10 @@ enum NetworkError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .missingAPIKey: return "API-ключ не найден в Secrets.plist"
-        case .invalidURL: return "Некорректный адрес запроса"
-        case .badResponse: return "Сервер вернул ошибку"
-        case .emptyData: return "Пришёл пустой ответ"
+        case .missingAPIKey: return "API key is missing in Secrets.plist"
+        case .invalidURL: return "Invalid request URL"
+        case .badResponse: return "Server returned an error"
+        case .emptyData: return "Empty response from server"
         }
     }
 }

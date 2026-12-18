@@ -8,11 +8,6 @@
 import Foundation
 import CoreLocation
 
-// корневая структура ответа от 2гис, внутри лежит result и массив items
-struct TwoGISResponse: Decodable {
-    let result: TwoGISResult?
-}
-
 struct TwoGISResult: Decodable {
     let items: [Place]?
 }
@@ -138,11 +133,11 @@ struct Place: Codable {
         return URL(string: "https://2gis.kz/almaty/firm/\(cleanID)")
     }
 
-    // маршрут в Apple Maps по координатам
+    // маршрут в apple maps по координатам
     var appleMapsURL: URL? {
         guard let point = point else { return nil }
         let encodedName = name.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "PitStop"
-        return URL(string: "http://maps.apple.com/?daddr=\(point.lat),\(point.lon)&q=\(encodedName)")
+        return URL(string: "https://maps.apple.com/?daddr=\(point.lat),\(point.lon)&q=\(encodedName)")
     }
 
     private static func isCurrentTimeWithin(from: String, to: String) -> Bool {

@@ -12,7 +12,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
     static let shared = LocationService()
 
-    // запасные координаты (центр Алматы), если нет разрешения или GPS не ответил
+    // запасные координаты (центр алматы) если нет доступа или gps не ответил
     static let fallbackCoordinate = CLLocationCoordinate2D(latitude: 43.2389, longitude: 76.9286)
 
     private let manager = CLLocationManager()
@@ -30,13 +30,15 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
             guard let self = self else { return }
 
             self.completions.append(completion)
-            // если запрос уже в работе, просто ждём его результат
+            // если запрос уже идет, просто жду его результат
             guard self.completions.count == 1 else { return }
 
+            let hasUsageDescription =
+                Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") != nil ||
+                Bundle.main.object(forInfoDictionaryKey: "NSLocationAlwaysAndWhenInUseUsageDescription") != nil
 
-            let hasUsageDescription = Bundle.main.object(forInfoDictionaryKey: "NSLocationWhenInUseUsageDescription") != nil
             guard hasUsageDescription else {
-                print("Location: нет ключа Privacy - Location When In Use Usage Description в Info.plist — беру центр Алматы")
+                print("Location: missing usage description in Info.plist, using fallback")
                 self.finish(with: Self.fallbackCoordinate)
                 return
             }
@@ -53,7 +55,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
                 self.requestSingleLocation()
 
             case .denied, .restricted:
-                print("Location: доступ запрещён, беру центр Алматы")
+                print("Location: access denied, using fallback")
                 self.finish(with: Self.fallbackCoordinate)
 
             @unknown default:
@@ -63,9 +65,9 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     }
 
     private func requestSingleLocation() {
-        // если уже есть свежие координаты (младше 2 минут), отдаём сразу без ожидания GPS
+        // если уже есть свежие координаты (младше 2 минут), отдаю сразу без ожидания gps
         if let last = manager.location, abs(last.timestamp.timeIntervalSinceNow) < 120 {
-            print("Location: cached iPhone coordinate \(last.coordinate.latitude), \(last.coordinate.longitude)")
+            print("Location: cached coordinate \(last.coordinate.latitude), \(last.coordinate.longitude)")
             finish(with: last.coordinate)
             return
         }
@@ -79,7 +81,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
         let workItem = DispatchWorkItem { [weak self] in
             guard let self = self else { return }
             let coord = self.manager.location?.coordinate ?? Self.fallbackCoordinate
-            print("Location: таймаут, отдаю координаты \(coord.latitude), \(coord.longitude)")
+            print("Location: timeout, using \(coord.latitude), \(coord.longitude)")
             self.finish(with: coord)
         }
         timeoutWorkItem = workItem
@@ -105,7 +107,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
             case .authorizedWhenInUse, .authorizedAlways:
                 self.requestSingleLocation()
             case .denied, .restricted:
-                print("Location: пользователь запретил доступ, беру центр Алматы")
+                print("Location: user denied access, using fallback")
                 self.finish(with: Self.fallbackCoordinate)
             case .notDetermined:
                 break
@@ -118,7 +120,7 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         guard let coordinate = locations.last?.coordinate else { return }
         DispatchQueue.main.async { [weak self] in
-            print("Location: got iPhone coordinate \(coordinate.latitude), \(coordinate.longitude)")
+            print("Location: got coordinate \(coordinate.latitude), \(coordinate.longitude)")
             self?.finish(with: coordinate)
         }
     }

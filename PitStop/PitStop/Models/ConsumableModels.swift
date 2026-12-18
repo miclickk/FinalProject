@@ -12,16 +12,7 @@ protocol PitStopItem {
     var id: String { get }
     var displayTitle: String { get }
     var displaySubtitle: String { get }
-}
-
-enum ConsumableCategory: String, CaseIterable {
-    case all = "All"
-    case motorOil = "Motor Oil"
-    case filters = "Filters"
-    case antifreeze = "Antifreeze"
-    case batteries = "Batteries"
-    case brakes = "Brakes"
-    case maintenance = "Maintenance"
+    var iconName: String { get }
 }
 
 struct ConsumableResponse: Decodable {
@@ -57,6 +48,18 @@ struct Consumable: Codable {
 
     var stockText: String {
         inStock ? "In Stock" : "Out of Stock"
+    }
+
+    // системная иконка по категории если картинка не загрузилась
+    var iconName: String {
+        switch category {
+        case "Motor Oil": return "drop.fill"
+        case "Filters": return "line.3.horizontal.decrease.circle.fill"
+        case "Antifreeze": return "snowflake"
+        case "Batteries": return "battery.100.bolt"
+        case "Brakes": return "circle.circle.fill"
+        default: return "wrench.fill"
+        }
     }
 
     // проверяю подходит ли расходник к активной машине из гаража

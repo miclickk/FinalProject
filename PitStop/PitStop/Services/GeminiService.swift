@@ -5,7 +5,6 @@
 //  Created by Гостевой on 17.12.2026.
 //
 
-
 import Foundation
 
 // структуры под запрос и ответ
@@ -43,7 +42,7 @@ final class GeminiService {
     static let shared = GeminiService()
     private init() {}
 
-    private let model = "gemini-flash-lite-latest"
+    private let model = "gemini-flash-latest"
 
     func askMechanic(
         question: String,
@@ -63,13 +62,11 @@ final class GeminiService {
         }
 
         let prompt = """
-        Ты автомеханик в приложении PitStop(Приложение для удобного поиска
-        товаров для авто, не СТО) (Алматы).
+        Ты автомеханик в приложении PitStop (приложение для подбора расходников и поиска автосервисов в Алматы).
         Машина клиента: \(vehicle.fullTitle), пробег \(vehicle.mileageKm) км.
-        Отвечай кратко (2-4 предложения), без markdown-звёздочек, на том же языке, что и вопрос.
+        Отвечай кратко (2-4 предложения), без markdown-звездочек, на том же языке, что и вопрос.
         Вопрос: \(question)
         """
-
 
         let body = GeminiRequest(
             contents: [GeminiContent(parts: [GeminiPart(text: prompt)])],

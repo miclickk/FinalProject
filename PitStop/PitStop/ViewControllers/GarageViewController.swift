@@ -5,31 +5,33 @@
 //  Created by Гостевой on 17.12.2026.
 //
 
-import Foundation
 import UIKit
 import CoreLocation
 
 final class GarageViewController: UIViewController {
 
-    // аутлеты со сториборда
-    @IBOutlet weak var vehicleCardView: UIView!
-    @IBOutlet weak var vehicleTitleLabel: UILabel!
-    @IBOutlet weak var vehicleSubtitleLabel: UILabel!
-    @IBOutlet weak var changeVehicleButton: UIButton!
-    @IBOutlet weak var modeSegmentedControl: UISegmentedControl!
-    @IBOutlet weak var sectionTitleLabel: UILabel!
-    @IBOutlet weak var countLabel: UILabel!
-    @IBOutlet weak var tableView: UITableView!
+    // MARK: - IBOutlets
 
-    // спиннер
-    @IBOutlet weak var activityIndicator: UIActivityIndicatorView!
-    @IBOutlet weak var errorView: UIView!
-    @IBOutlet weak var errorMessageLabel: UILabel!
-    @IBOutlet weak var retryButton: UIButton!
+    @IBOutlet private weak var vehicleCardView: UIView!
+    @IBOutlet private weak var vehicleTitleLabel: UILabel!
+    @IBOutlet private weak var vehicleSubtitleLabel: UILabel!
+    @IBOutlet private weak var changeVehicleButton: UIButton!
+    @IBOutlet private weak var modeSegmentedControl: UISegmentedControl!
+    @IBOutlet private weak var sectionTitleLabel: UILabel!
+    @IBOutlet private weak var countLabel: UILabel!
+    @IBOutlet private weak var tableView: UITableView!
+
+    // спиннер и плашка ошибки
+    @IBOutlet private weak var activityIndicator: UIActivityIndicatorView!
+    @IBOutlet private weak var errorView: UIView!
+    @IBOutlet private weak var errorMessageLabel: UILabel!
+    @IBOutlet private weak var retryButton: UIButton!
 
     private var compatibleParts: [Consumable] = []
     private var nearbyPlaces: [Place] = []
     private let refreshControl = UIRefreshControl()
+
+    // MARK: - Lifecycle
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -43,6 +45,8 @@ final class GarageViewController: UIViewController {
         super.viewWillAppear(animated)
         updateVehicleHeader()
     }
+
+    // MARK: - Setup
 
     private func setupUI() {
         title = "PitStop"
@@ -104,6 +108,8 @@ final class GarageViewController: UIViewController {
         vehicleSubtitleLabel.text = car.mileageSubtitle
     }
 
+    // MARK: - Data Loading
+
     // переключалка состояний экрана: загрузка, ошибка или нормальный список
     private func showLoading() {
         errorView.isHidden = true
@@ -164,7 +170,10 @@ final class GarageViewController: UIViewController {
         countLabel.text = ""
         showLoading()
 
-        TwoGISService.shared.searchPlaces(query: "автомойка СТО", forceRefresh: forceRefresh) { [weak self] result in
+        // при первом открытии в сессии всегда запрашиваю свежую геолокацию и список 2гис
+        let shouldRefresh = forceRefresh || nearbyPlaces.isEmpty
+
+        TwoGISService.shared.searchPlaces(query: "автомойка СТО", forceRefresh: shouldRefresh) { [weak self] result in
             guard let self = self else { return }
 
             switch result {
@@ -191,15 +200,15 @@ final class GarageViewController: UIViewController {
 
     // MARK: - Actions
 
-    @IBAction func modeChanged(_ sender: UISegmentedControl) {
+    @IBAction private func modeChanged(_ sender: UISegmentedControl) {
         loadCurrentModeData()
     }
 
-    @IBAction func retryTapped(_ sender: UIButton) {
+    @IBAction private func retryTapped(_ sender: UIButton) {
         loadCurrentModeData(forceRefresh: true)
     }
 
-    @IBAction func changeVehicleTapped(_ sender: UIButton) {
+    @IBAction private func changeVehicleTapped(_ sender: UIButton) {
         let sheet = UIAlertController(title: "Your vehicles", message: "Choose active car", preferredStyle: .actionSheet)
         let active = GarageStorage.shared.activeVehicle
 
@@ -220,41 +229,31 @@ final class GarageViewController: UIViewController {
     }
 
     @objc private func addVehicleTapped() {
-        let alert = UIAlertController(title: "Add Vehicle", message: "Enter your car details", preferredStyle: .alert)
-        alert.addTextField { $0.placeholder = "Year (e.g. 2020)"; $0.keyboardType = .numberPad }
-        alert.addTextField { $0.placeholder = "Make (e.g. Toyota)" }
-        alert.addTextField { $0.placeholder = "Model (e.g. RAV4)" }
-        alert.addTextField { $0.placeholder = "Mileage km (e.g. 60000)"; $0.keyboardType = .numberPad }
+        guard let addVC = storyboard?.instantiateViewController(
+            withIdentifier: "AddVehicleViewController"
+        ) as? AddVehicleViewController else { return }
 
-        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel))
-        alert.addAction(UIAlertAction(title: "Save", style: .default) { [weak self] _ in
-            let year = Int(alert.textFields?[0].text ?? "") ?? 2020
-            let make = alert.textFields?[1].text?.trimmingCharacters(in: .whitespaces) ?? ""
-            let model = alert.textFields?[2].text?.trimmingCharacters(in: .whitespaces) ?? ""
-            let mileage = Int(alert.textFields?[3].text ?? "") ?? 50000
-
-            guard !make.isEmpty, !model.isEmpty else { return }
-
-            let newCar = Vehicle(
-                id: UUID().uuidString,
-                year: year,
-                make: make,
-                model: model,
-                mileageKm: mileage,
-                nextOilKm: 5000
-            )
-            GarageStorage.shared.addVehicle(newCar)
-            self?.updateVehicleHeader()
-            self?.loadCurrentModeData()
-        })
-
-        present(alert, animated: true)
+        addVC.delegate = self
+        present(addVC, animated: true)
     }
 
     @objc private func pullToRefresh() {
         loadCurrentModeData(forceRefresh: true)
     }
 }
+
+// MARK: - AddVehicleDelegate
+
+extension GarageViewController: AddVehicleDelegate {
+
+    func didAddVehicle(_ vehicle: Vehicle) {
+        GarageStorage.shared.addVehicle(vehicle)
+        updateVehicleHeader()
+        loadCurrentModeData()
+    }
+}
+
+// MARK: - UITableViewDataSource & UITableViewDelegate
 
 extension GarageViewController: UITableViewDataSource, UITableViewDelegate {
 

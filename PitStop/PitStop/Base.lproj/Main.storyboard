@@ -434,16 +434,13 @@
                                         <rect key="frame" x="0.0" y="0.0" width="174.66666666666666" height="50"/>
                                         <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
                                         <state key="normal" title="Button"/>
-                                        <connections>
-                                            <action selector="primaryButtonTapped:" destination="VfN-MY-BEY" eventType="touchUpInside" id="Gcf-RY-OTC"/>
-                                        </connections>
                                     </button>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="0ji-ZI-PMx">
                                         <rect key="frame" x="186.66666666666663" y="0.0" width="174.33333333333337" height="50"/>
                                         <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
                                         <state key="normal" title="Button"/>
                                         <connections>
-                                            <action selector="secondaryButtonTapped:" destination="VfN-MY-BEY" eventType="touchUpInside" id="AkC-dz-R41"/>
+                                            <action selector="secondaryButtonTapped:" destination="VfN-MY-BEY" eventType="touchUpInside" id="a25-8E-hBW"/>
                                         </connections>
                                     </button>
                                 </subviews>
@@ -474,7 +471,7 @@
                         <outlet property="heroCardView" destination="vdB-OE-HhX" id="2qD-SJ-nKp"/>
                         <outlet property="heroImageView" destination="f0w-a0-yJV" id="4hw-wP-h3u"/>
                         <outlet property="primaryButton" destination="wHc-4S-YpA" id="Hca-eI-LAP"/>
-                        <outlet property="secondaryButton" destination="0ji-ZI-PMx" id="hjJ-Ua-n48"/>
+                        <outlet property="secondaryButton" destination="0ji-ZI-PMx" id="4nQ-gb-h4M"/>
                         <outlet property="sectionTitleLabel" destination="eom-Ml-aOH" id="lx2-l7-yfK"/>
                         <outlet property="spec1TitleLabel" destination="vWD-2e-jOK" id="V9W-v3-tHh"/>
                         <outlet property="spec1ValueLabel" destination="NLw-ov-ts8" id="zCX-v2-ABD"/>
@@ -491,7 +488,115 @@
                 </viewController>
                 <placeholder placeholderIdentifier="IBFirstResponder" id="qiR-mr-GCV" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
             </objects>
-            <point key="canvasLocation" x="2953" y="106"/>
+            <point key="canvasLocation" x="134" y="-583"/>
+        </scene>
+        <!--Add Vehicle View Controller-->
+        <scene sceneID="4Kh-oc-won">
+            <objects>
+                <viewController storyboardIdentifier="AddVehicleViewController" id="AsV-Zu-qe9" customClass="AddVehicleViewController" customModule="PitStop" customModuleProvider="target" sceneMemberID="viewController">
+                    <view key="view" contentMode="scaleToFill" id="JYf-VA-wu2">
+                        <rect key="frame" x="0.0" y="0.0" width="393" height="852"/>
+                        <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
+                        <subviews>
+                            <label opaque="NO" userInteractionEnabled="NO" contentMode="left" horizontalHuggingPriority="251" verticalHuggingPriority="251" text="Add Vehicle" textAlignment="natural" lineBreakMode="tailTruncation" baselineAdjustment="alignBaselines" adjustsFontSizeToFit="NO" translatesAutoresizingMaskIntoConstraints="NO" id="LL6-fO-tAP">
+                                <rect key="frame" x="16" y="79" width="361" height="28.666666666666671"/>
+                                <fontDescription key="fontDescription" type="system" weight="semibold" pointSize="24"/>
+                                <nil key="textColor"/>
+                                <nil key="highlightedColor"/>
+                            </label>
+                            <view contentMode="scaleToFill" translatesAutoresizingMaskIntoConstraints="NO" id="ZBo-Xo-jg2">
+                                <rect key="frame" x="16" y="123.66666666666669" width="361" height="244"/>
+                                <subviews>
+                                    <stackView opaque="NO" contentMode="scaleToFill" axis="vertical" distribution="fillEqually" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="Old-Yn-Xkh">
+                                        <rect key="frame" x="16" y="15.999999999999986" width="329" height="212"/>
+                                        <subviews>
+                                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Year" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="1J8-Sw-RYb">
+                                                <rect key="frame" x="0.0" y="0.0" width="329" height="44"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                <textInputTraits key="textInputTraits"/>
+                                            </textField>
+                                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Brand" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="CED-5M-8wN">
+                                                <rect key="frame" x="0.0" y="56" width="329" height="44"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                <textInputTraits key="textInputTraits"/>
+                                            </textField>
+                                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Model" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="GMF-Ik-LcD">
+                                                <rect key="frame" x="0.0" y="112" width="329" height="44"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                <textInputTraits key="textInputTraits"/>
+                                            </textField>
+                                            <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Mileage" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="weq-7W-ePZ">
+                                                <rect key="frame" x="0.0" y="168.00000000000003" width="329" height="44"/>
+                                                <fontDescription key="fontDescription" type="system" pointSize="14"/>
+                                                <textInputTraits key="textInputTraits"/>
+                                            </textField>
+                                        </subviews>
+                                        <constraints>
+                                            <constraint firstAttribute="height" constant="212" id="dUN-LX-i1o"/>
+                                        </constraints>
+                                    </stackView>
+                                </subviews>
+                                <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                                <constraints>
+                                    <constraint firstItem="Old-Yn-Xkh" firstAttribute="leading" secondItem="ZBo-Xo-jg2" secondAttribute="leading" constant="16" id="FOk-aY-r1w"/>
+                                    <constraint firstItem="Old-Yn-Xkh" firstAttribute="top" secondItem="ZBo-Xo-jg2" secondAttribute="top" constant="16" id="P2b-Ql-u7S"/>
+                                    <constraint firstAttribute="trailing" secondItem="Old-Yn-Xkh" secondAttribute="trailing" constant="16" id="UV9-vk-2Iv"/>
+                                    <constraint firstAttribute="bottom" secondItem="Old-Yn-Xkh" secondAttribute="bottom" constant="16" id="jwG-lh-bgh"/>
+                                </constraints>
+                            </view>
+                            <stackView opaque="NO" contentMode="scaleToFill" distribution="fillEqually" spacing="12" translatesAutoresizingMaskIntoConstraints="NO" id="8J3-cd-KMp">
+                                <rect key="frame" x="16" y="387.66666666666669" width="361" height="50"/>
+                                <subviews>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="Ag5-mo-0wq">
+                                        <rect key="frame" x="0.0" y="0.0" width="174.66666666666666" height="50"/>
+                                        <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                        <state key="normal" title="Cancel"/>
+                                        <connections>
+                                            <action selector="cancelTapped:" destination="AsV-Zu-qe9" eventType="touchUpInside" id="rgt-l0-T06"/>
+                                        </connections>
+                                    </button>
+                                    <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="WbR-xl-AaJ">
+                                        <rect key="frame" x="186.66666666666663" y="0.0" width="174.33333333333337" height="50"/>
+                                        <inset key="imageEdgeInsets" minX="0.0" minY="0.0" maxX="2.2250738585072014e-308" maxY="0.0"/>
+                                        <state key="normal" title="Save"/>
+                                        <connections>
+                                            <action selector="saveTapped:" destination="AsV-Zu-qe9" eventType="touchUpInside" id="LWO-8n-grc"/>
+                                        </connections>
+                                    </button>
+                                </subviews>
+                                <constraints>
+                                    <constraint firstAttribute="height" constant="50" id="BJj-a5-Pfm"/>
+                                </constraints>
+                            </stackView>
+                        </subviews>
+                        <viewLayoutGuide key="safeArea" id="OLA-Xg-SIH"/>
+                        <color key="backgroundColor" systemColor="systemBackgroundColor"/>
+                        <constraints>
+                            <constraint firstItem="LL6-fO-tAP" firstAttribute="leading" secondItem="OLA-Xg-SIH" secondAttribute="leading" constant="16" id="6yk-4o-k3R"/>
+                            <constraint firstItem="LL6-fO-tAP" firstAttribute="top" secondItem="OLA-Xg-SIH" secondAttribute="top" constant="20" id="8Er-yj-cxj"/>
+                            <constraint firstItem="ZBo-Xo-jg2" firstAttribute="leading" secondItem="OLA-Xg-SIH" secondAttribute="leading" constant="16" id="8Jj-k0-4wK"/>
+                            <constraint firstItem="8J3-cd-KMp" firstAttribute="leading" secondItem="OLA-Xg-SIH" secondAttribute="leading" constant="16" id="AIK-5d-55U"/>
+                            <constraint firstItem="8J3-cd-KMp" firstAttribute="top" secondItem="ZBo-Xo-jg2" secondAttribute="bottom" constant="20" id="Cyn-eB-Szd"/>
+                            <constraint firstItem="ZBo-Xo-jg2" firstAttribute="top" secondItem="LL6-fO-tAP" secondAttribute="bottom" constant="16" id="HXE-uW-3EE"/>
+                            <constraint firstItem="OLA-Xg-SIH" firstAttribute="trailing" secondItem="ZBo-Xo-jg2" secondAttribute="trailing" constant="16" id="Hp3-Ee-Xwi"/>
+                            <constraint firstItem="OLA-Xg-SIH" firstAttribute="trailing" secondItem="LL6-fO-tAP" secondAttribute="trailing" constant="16" id="XyC-OT-cDB"/>
+                            <constraint firstItem="OLA-Xg-SIH" firstAttribute="trailing" secondItem="8J3-cd-KMp" secondAttribute="trailing" constant="16" id="h2e-f7-80c"/>
+                        </constraints>
+                    </view>
+                    <connections>
+                        <outlet property="cancelButton" destination="Ag5-mo-0wq" id="tjU-ss-Vqc"/>
+                        <outlet property="formCardView" destination="ZBo-Xo-jg2" id="9Ta-9n-aIa"/>
+                        <outlet property="makeTextField" destination="CED-5M-8wN" id="Di9-xA-HMW"/>
+                        <outlet property="mileageTextField" destination="weq-7W-ePZ" id="aTB-ag-2MY"/>
+                        <outlet property="modelTextField" destination="GMF-Ik-LcD" id="Wai-yL-SU5"/>
+                        <outlet property="saveButton" destination="WbR-xl-AaJ" id="jGG-6o-2d5"/>
+                        <outlet property="titleLabel" destination="LL6-fO-tAP" id="Cl5-3u-RVi"/>
+                        <outlet property="yearTextField" destination="1J8-Sw-RYb" id="gDm-hx-XNd"/>
+                    </connections>
+                </viewController>
+                <placeholder placeholderIdentifier="IBFirstResponder" id="WU4-g5-ggT" userLabel="First Responder" customClass="UIResponder" sceneMemberID="firstResponder"/>
+            </objects>
+            <point key="canvasLocation" x="1060" y="-583"/>
         </scene>
         <!--Garage-->
         <scene sceneID="YcH-tX-MX3">
@@ -516,7 +621,7 @@
         <scene sceneID="0vT-G0-due">
             <objects>
                 <navigationController id="XSU-On-ZMX" sceneMemberID="viewController">
-                    <tabBarItem key="tabBarItem" title="Catalog" image="list.bullet.rectangle.portrait" catalog="system" id="hVO-40-lww"/>
+                    <tabBarItem key="tabBarItem" title="Catalog" image="list.bullet" catalog="system" selectedImage="list.bullet" id="hVO-40-lww"/>
                     <navigationBar key="navigationBar" contentMode="scaleToFill" id="evN-Lx-Jr8">
                         <rect key="frame" x="0.0" y="59" width="393" height="54"/>
                         <autoresizingMask key="autoresizingMask"/>
@@ -855,14 +960,14 @@
                                 <rect key="frame" x="16" y="713" width="361" height="44"/>
                                 <subviews>
                                     <textField opaque="NO" contentMode="scaleToFill" horizontalHuggingPriority="248" contentHorizontalAlignment="left" contentVerticalAlignment="center" borderStyle="roundedRect" placeholder="Ask" textAlignment="natural" minimumFontSize="17" translatesAutoresizingMaskIntoConstraints="NO" id="eQa-tM-SKK">
-                                        <rect key="frame" x="0.0" y="0.0" width="307" height="44"/>
+                                        <rect key="frame" x="0.0" y="0.0" width="305.33333333333331" height="44"/>
                                         <fontDescription key="fontDescription" type="system" pointSize="14"/>
                                         <textInputTraits key="textInputTraits"/>
                                     </textField>
                                     <button opaque="NO" contentMode="scaleToFill" contentHorizontalAlignment="center" contentVerticalAlignment="center" buttonType="system" lineBreakMode="middleTruncation" translatesAutoresizingMaskIntoConstraints="NO" id="hi5-VM-G6Y">
-                                        <rect key="frame" x="317" y="0.0" width="44" height="44"/>
+                                        <rect key="frame" x="315.33333333333331" y="0.0" width="45.666666666666686" height="44"/>
                                         <constraints>
-                                            <constraint firstAttribute="width" constant="44" id="iad-gX-aw0"/>
+                                            <constraint firstAttribute="width" relation="greaterThanOrEqual" constant="44" id="iad-gX-aw0"/>
                                         </constraints>
                                         <state key="normal" title="Button"/>
                                         <buttonConfiguration key="configuration" style="plain" image="arrow.up" catalog="system"/>
@@ -931,8 +1036,8 @@
                                                         <stackView opaque="NO" contentMode="scaleToFill" alignment="center" spacing="6" translatesAutoresizingMaskIntoConstraints="NO" id="cq7-C7-cPF">
                                                             <rect key="frame" x="14" y="10" width="309" height="18"/>
                                                             <subviews>
-                                                                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="sparkles.2" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="nTA-5T-Bla">
-                                                                    <rect key="frame" x="0.0" y="1" width="16" height="16.333333333333332"/>
+                                                                <imageView clipsSubviews="YES" userInteractionEnabled="NO" contentMode="scaleAspectFit" horizontalHuggingPriority="251" verticalHuggingPriority="251" image="sparkles" catalog="system" translatesAutoresizingMaskIntoConstraints="NO" id="nTA-5T-Bla">
+                                                                    <rect key="frame" x="0.0" y="-0.33333333333333215" width="16" height="17.333333333333332"/>
                                                                     <constraints>
                                                                         <constraint firstAttribute="width" constant="16" id="9QZ-x7-ys5"/>
                                                                         <constraint firstAttribute="height" constant="16" id="mgw-Dz-4Zg"/>
@@ -1002,6 +1107,7 @@
                     </view>
                     <navigationItem key="navigationItem" id="Jeb-bN-Ct9"/>
                     <connections>
+                        <outlet property="inputBottomConstraint" destination="xAt-wt-0KF" id="oh9-sZ-7ak"/>
                         <outlet property="inputStackView" destination="TCW-Fe-ImT" id="QCf-B2-vah"/>
                         <outlet property="inputTextField" destination="eQa-tM-SKK" id="j73-6c-jsT"/>
                         <outlet property="sendButton" destination="hi5-VM-G6Y" id="eTv-Kh-RjL"/>
@@ -1040,9 +1146,8 @@
         <image name="car" catalog="system" width="128" height="99"/>
         <image name="car.fill" catalog="system" width="128" height="99"/>
         <image name="chevron.right" catalog="system" width="93" height="128"/>
-        <image name="list.bullet.rectangle.portrait" catalog="system" width="111" height="128"/>
+        <image name="list.bullet" catalog="system" width="128" height="91"/>
         <image name="sparkles" catalog="system" width="112" height="128"/>
-        <image name="sparkles.2" catalog="system" width="128" height="123"/>
         <systemColor name="systemBackgroundColor">
             <color white="1" alpha="1" colorSpace="custom" customColorSpace="genericGamma22GrayColorSpace"/>
         </systemColor>

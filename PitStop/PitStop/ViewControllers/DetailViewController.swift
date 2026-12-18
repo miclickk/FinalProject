@@ -19,28 +19,28 @@ final class DetailViewController: UIViewController {
 
     var item: DetailItem?
 
-    // MARK: - IBOutlets (все элементы сверстаны в Main.storyboard)
+    // MARK: - IBOutlets
 
-    @IBOutlet weak var heroCardView: UIView!
-    @IBOutlet weak var heroImageView: UIImageView!
-    @IBOutlet weak var titleLabel: UILabel!
-    @IBOutlet weak var subtitleLabel: UILabel!
-    @IBOutlet weak var badgeLabel: UILabel!
+    @IBOutlet private weak var heroCardView: UIView!
+    @IBOutlet private weak var heroImageView: UIImageView!
+    @IBOutlet private weak var titleLabel: UILabel!
+    @IBOutlet private weak var subtitleLabel: UILabel!
+    @IBOutlet private weak var badgeLabel: UILabel!
 
-    @IBOutlet weak var sectionTitleLabel: UILabel!
-    @IBOutlet weak var specsCardView: UIView!
+    @IBOutlet private weak var sectionTitleLabel: UILabel!
+    @IBOutlet private weak var specsCardView: UIView!
 
-    @IBOutlet weak var spec1TitleLabel: UILabel!
-    @IBOutlet weak var spec1ValueLabel: UILabel!
-    @IBOutlet weak var spec2TitleLabel: UILabel!
-    @IBOutlet weak var spec2ValueLabel: UILabel!
-    @IBOutlet weak var spec3TitleLabel: UILabel!
-    @IBOutlet weak var spec3ValueLabel: UILabel!
-    @IBOutlet weak var spec4TitleLabel: UILabel!
-    @IBOutlet weak var spec4ValueLabel: UILabel!
+    @IBOutlet private weak var spec1TitleLabel: UILabel!
+    @IBOutlet private weak var spec1ValueLabel: UILabel!
+    @IBOutlet private weak var spec2TitleLabel: UILabel!
+    @IBOutlet private weak var spec2ValueLabel: UILabel!
+    @IBOutlet private weak var spec3TitleLabel: UILabel!
+    @IBOutlet private weak var spec3ValueLabel: UILabel!
+    @IBOutlet private weak var spec4TitleLabel: UILabel!
+    @IBOutlet private weak var spec4ValueLabel: UILabel!
 
-    @IBOutlet weak var primaryButton: UIButton!
-    @IBOutlet weak var secondaryButton: UIButton!
+    @IBOutlet private weak var primaryButton: UIButton!
+    @IBOutlet private weak var secondaryButton: UIButton!
 
     // MARK: - Lifecycle
 
@@ -49,6 +49,8 @@ final class DetailViewController: UIViewController {
         setupUI()
         configureContent()
     }
+
+    // MARK: - Setup
 
     private func setupUI() {
         navigationItem.largeTitleDisplayMode = .never
@@ -85,6 +87,8 @@ final class DetailViewController: UIViewController {
         heroImageView.addGestureRecognizer(tap)
     }
 
+    // MARK: - Configuration
+
     private func configureContent() {
         guard let item = item else { return }
 
@@ -96,15 +100,13 @@ final class DetailViewController: UIViewController {
         }
     }
 
-    // MARK: - Заполнение для запчасти
-
     private func configurePart(_ consumable: Consumable) {
         let activeCar = GarageStorage.shared.activeVehicle
 
         heroImageView.contentMode = .scaleAspectFit
         heroImageView.tintColor = Theme.accent
 
-        let fallback = UIImage(systemName: partSymbol(for: consumable.category))
+        let fallback = UIImage(systemName: consumable.iconName)
         if let url = URL(string: consumable.imageURL) {
             heroImageView.kf.setImage(with: url, placeholder: fallback)
         } else {
@@ -130,13 +132,11 @@ final class DetailViewController: UIViewController {
             ("Availability", consumable.stockText)
         )
 
-        // для запчасти показываем одну кнопку поиска на Kaspi.kz
+        // для запчасти оставляю одну кнопку поиска на kaspi
         primaryButton.setTitle("Find on Kaspi", for: .normal)
         primaryButton.backgroundColor = .systemRed
         secondaryButton.isHidden = true
     }
-
-    // MARK: - Заполнение для СТО / автомойки
 
     private func configurePlace(_ place: Place, userLocation: CLLocation?) {
         heroImageView.contentMode = .scaleAspectFill
@@ -170,7 +170,7 @@ final class DetailViewController: UIViewController {
             ("Hours Today", place.todayScheduleStatus?.text ?? "See in 2GIS")
         )
 
-        // для СТО/мойки показываем две кнопки рядом: 2ГИС и Apple Maps
+        // для сто и мойки показываю две кнопки рядом: 2гис и apple maps
         primaryButton.setTitle("Open in 2GIS", for: .normal)
         primaryButton.backgroundColor = .systemGreen
 
@@ -195,18 +195,7 @@ final class DetailViewController: UIViewController {
         spec4ValueLabel.text = s4.1
     }
 
-    private func partSymbol(for category: String) -> String {
-        switch category {
-        case "Motor Oil": return "drop.fill"
-        case "Filters": return "line.3.horizontal.decrease.circle.fill"
-        case "Antifreeze": return "snowflake"
-        case "Batteries": return "battery.100.bolt"
-        case "Brakes": return "circle.circle.fill"
-        default: return "wrench.fill"
-        }
-    }
-
-    // собираю ссылку поиска на Kaspi.kz по бренду и названию детали
+    // собираю ссылку поиска на kaspi.kz по бренду и названию детали
     private func kaspiSearchURL(for consumable: Consumable) -> URL? {
         let query: String
         if consumable.name.lowercased().contains(consumable.brand.lowercased()) {
@@ -223,12 +212,12 @@ final class DetailViewController: UIViewController {
     // MARK: - Actions
 
     @objc private func heroImageTapped() {
-        // по нажатию на карту открываем точку в 2гис
+        // по нажатию на карту открываю точку в 2гис
         guard case .place(let place, _) = item, let url = place.twoGISURL else { return }
         UIApplication.shared.open(url)
     }
 
-    @IBAction func primaryButtonTapped(_ sender: UIButton) {
+    @IBAction private func primaryButtonTapped(_ sender: UIButton) {
         guard let item = item else { return }
 
         switch item {
@@ -244,7 +233,7 @@ final class DetailViewController: UIViewController {
         }
     }
 
-    @IBAction func secondaryButtonTapped(_ sender: UIButton) {
+    @IBAction private func secondaryButtonTapped(_ sender: UIButton) {
         guard case .place(let place, _) = item, let url = place.appleMapsURL else { return }
         UIApplication.shared.open(url)
     }

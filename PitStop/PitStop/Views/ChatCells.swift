@@ -11,8 +11,8 @@ final class UserMessageCell: UITableViewCell {
 
     static let reuseID = "UserMessageCell"
 
-    @IBOutlet weak var bubbleView: UIView!
-    @IBOutlet weak var messageLabel: UILabel!
+    @IBOutlet private weak var bubbleView: UIView!
+    @IBOutlet private weak var messageLabel: UILabel!
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -32,6 +32,11 @@ final class UserMessageCell: UITableViewCell {
         messageLabel.numberOfLines = 0
     }
 
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        messageLabel.text = nil
+    }
+
     func configure(text: String) {
         messageLabel.text = text
     }
@@ -41,8 +46,8 @@ final class AIMessageCell: UITableViewCell {
 
     static let reuseID = "AIMessageCell"
 
-    @IBOutlet weak var bubbleView: UIView!
-    @IBOutlet weak var messageLabel: UILabel!
+    @IBOutlet private weak var bubbleView: UIView!
+    @IBOutlet private weak var messageLabel: UILabel!
 
     override func awakeFromNib() {
         super.awakeFromNib()
@@ -57,6 +62,11 @@ final class AIMessageCell: UITableViewCell {
 
         messageLabel.textColor = Theme.textPrimary
         messageLabel.numberOfLines = 0
+    }
+
+    override func prepareForReuse() {
+        super.prepareForReuse()
+        messageLabel.text = nil
     }
 
     func configure(text: String) {

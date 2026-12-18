@@ -14,12 +14,12 @@ final class PitStopCardCell: UITableViewCell {
 
     static let reuseID = "PitStopCardCell"
 
-    @IBOutlet weak var cardView: UIView!
-    @IBOutlet weak var iconBox: UIView!
-    @IBOutlet weak var iconImageView: UIImageView!
-    @IBOutlet weak var titleLabel: UILabel!
-    @IBOutlet weak var subtitleLabel: UILabel!
-    @IBOutlet weak var rightLabel: UILabel!
+    @IBOutlet private weak var cardView: UIView!
+    @IBOutlet private weak var iconBox: UIView!
+    @IBOutlet private weak var iconImageView: UIImageView!
+    @IBOutlet private weak var titleLabel: UILabel!
+    @IBOutlet private weak var subtitleLabel: UILabel!
+    @IBOutlet private weak var rightLabel: UILabel!
 
     // вызывается один раз когда ячейка загрузилась из сториборда
     override func awakeFromNib() {
@@ -68,7 +68,7 @@ final class PitStopCardCell: UITableViewCell {
         }
 
         // если картинки на гитхабе пока нет, показываю системную иконку по категории
-        let fallback = UIImage(systemName: symbolName(for: item.category))
+        let fallback = UIImage(systemName: item.iconName)
         if let url = URL(string: item.imageURL) {
             iconImageView.kf.setImage(with: url, placeholder: fallback)
         } else {
@@ -100,17 +100,6 @@ final class PitStopCardCell: UITableViewCell {
         } else {
             rightLabel.text = place.distanceText(from: userLocation) ?? "2GIS"
             rightLabel.textColor = Theme.textSecondary
-        }
-    }
-
-    private func symbolName(for category: String) -> String {
-        switch category {
-        case "Motor Oil": return "drop.fill"
-        case "Filters": return "line.3.horizontal.decrease.circle.fill"
-        case "Antifreeze": return "snowflake"
-        case "Batteries": return "battery.100.bolt"
-        case "Brakes": return "circle.circle.fill"
-        default: return "wrench.fill"
         }
     }
 }

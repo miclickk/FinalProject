@@ -28,21 +28,3 @@ struct Vehicle: Codable, Equatable {
         "\(mileageKm.spacedText) km • Next Oil: \(nextOilKm.spacedText) km"
     }
 }
-
-// тип услуги для модалки записи
-enum BookingServiceType: String, Codable {
-    case repair = "TO / Repair"
-    case carWash = "Car Wash"
-}
-
-// модель самой заявки на запись в сто или мойку
-struct BookingRequest: Codable {
-    let id: String
-    let serviceType: BookingServiceType
-    let stationName: String
-    let date: Date
-    let mileageKm: Int
-    let includeSelectedParts: Bool
-    let expressComplexWash: Bool
-    let vehicleTitle: String
-}

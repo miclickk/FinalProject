@@ -28,8 +28,7 @@ final class TwoGISService {
     static let shared = TwoGISService()
     private init() {}
 
-    // v2 чтобы старый кэш без расписания и рубрик обновился один раз
-    private let cacheKey = "pitstop_2gis_places_cache_v2"
+    private let cacheKey = "pitstop_2gis_places_cache"
     private(set) var cachedPlaces: [Place] = []
     private(set) var lastUserLocation: CLLocation = CLLocation(
         latitude: LocationService.fallbackCoordinate.latitude,
@@ -45,10 +44,13 @@ final class TwoGISService {
 
     func searchPlaces(
         query: String,
-        forceRefresh: Bool = false,
+        forceRefresh: Bool = true,
         completion: @escaping (Result<[Place], Error>) -> Void
     ) {
-        if !forceRefresh {
+        if forceRefresh {
+            cachedPlaces.removeAll()
+            UserDefaults.standard.removeObject(forKey: cacheKey)
+        } else {
             if !cachedPlaces.isEmpty {
                 print("2GIS: loaded \(cachedPlaces.count) places from memory")
                 DispatchQueue.main.async { completion(.success(self.cachedPlaces)) }
@@ -72,7 +74,7 @@ final class TwoGISService {
             guard let self = self else { return }
 
             self.lastUserLocation = CLLocation(latitude: coordinate.latitude, longitude: coordinate.longitude)
-            // 2ГИС принимает точку строго в порядке долгота,широта
+            // 2гис принимает точку в порядке долгота,широта
             let pointString = "\(coordinate.longitude),\(coordinate.latitude)"
             print("2GIS: searching near \(coordinate.latitude), \(coordinate.longitude)")
 
@@ -90,6 +92,7 @@ final class TwoGISService {
         }
     }
 
+    // делаю два параллельных запроса на сто и мойки, потом собираю общий список через dispatchgroup
     private func fetchCombinedPlaces(
         point: String,
         apiKey: String,
@@ -141,7 +144,7 @@ final class TwoGISService {
             if !merged.isEmpty {
                 self.cachedPlaces = merged
                 self.saveToDisk(merged)
-                print("2GIS: fetched \(merged.count) places from API and cached")
+                print("2GIS: fetched \(merged.count) places from API")
                 completion(.success(merged))
             } else {
                 completion(.failure(lastError ?? NetworkError.emptyData))
@@ -204,6 +207,7 @@ final class TwoGISService {
             }
 
             let bodyText = String(data: data, encoding: .utf8) ?? ""
+            // если ключ не пускает расширенные поля с 403, повторяю с базовыми параметрами
             if status == 403, !useMinimalParams {
                 self.requestItems(
                     query: query,
